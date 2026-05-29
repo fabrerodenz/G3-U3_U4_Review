@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ENGLISH QUEST! - Classroom Game Show</title>
+  <style>
+    /* Premium Cartoon Game Show Styling */
+    @import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Lilita+One&family=Bangers&display=swap');
+
+    :root {
+      --primary-color: #ff3366;
+      --secondary-color: #ff9900;
+      --accent-color: #33ccff;
+      --bg-dark: #121214;
+      --font-game: 'Luckiest Guy', 'Lilita One', 'Bangers', 'Arial Black', sans-serif;
+      --font-body: 'Lilita One', 'Arial Black', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      font-family: var(--font-body);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Path Debugger Strip */
+    #path-debugger {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: #330000;
+      color: #ffcc00;
+      font-size: 0.85rem;
+      padding: 5px 15px;
+      z-index: 9999;
+      font-family: monospace;
+      border-bottom: 2px solid #ff3366;
+      display: block;
+      text-align: center;
+    }
+
+    .game-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 20px 20px 20px;
+      z-index: 10;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    .game-screen.active {
+      display: flex;
+    }
+
+    #home-screen {
+      background: radial-gradient(circle, #ff6600 10%, #cc0066 90%);
+      background-image: url('home_page.png'), radial-gradient(circle, #ff6600 10%, #cc0066 90%);
+    }
+
+    #instruction-screen {
+      background: radial-gradient(circle, #2b1055, #110033);
+      background-image: url('instruction_page.png'), radial-gradient(circle, #2b1055, #110033);
+    }
+
+    #option-screen {
+      background: radial-gradient(circle, #1a82e2, #0d3b66);
+      background-image: url('option_page.png'), radial-gradient(circle, #1a82e2, #0d3b66);
+    }
+
+    #question-screen {
+      background: radial-gradient(circle, #3a1c71, #d76d77, #ffaf7b);
+      background-image: url('question_page.png'), radial-gradient(circle, #3a1c71, #d76d77, #ffaf7b);
+    }
+
+    #points-screen {
+      background: radial-gradient(circle, #11998e, #38ef7d);
+      background-image: url('points_page.png'), radial-gradient(circle, #11998e, #38ef7d);
+    }
+
+    #result-screen {
+      background: radial-gradient(circle, #f12711, #f5af19);
+      background-image: url('result_page.png'), radial-gradient(circle, #f12711, #f5af19);
+    }
+
+    #global-controls {
+      position: absolute;
+      top: 35px;
+      right: 15px;
+      z-index: 100;
+      display: flex;
+      gap: 12px;
+    }
+
+    .control-btn {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #fff;
+      box-shadow: 0 6px 0 #b36200, 0 10px 15px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 24px;
+      font-weight: bold;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .control-btn:active {
+      transform: scale(0.9) translateY(4px);
+      box-shadow: 0 2px 0 #b36200, 0 4px 5px rgba(0,0,0,0.4);
+    }
+
+    .game-title {
+      font-family: var(--font-game);
+      font-size: 5rem;
+      text-transform: uppercase;
+      color: #fff;
+      text-align: center;
+      text-shadow: 
+        -4px -4px 0 #000,  
+         4px -4px 0 #000,
+        -4px  4px 0 #000,
+         4px  4px 0 #000,
+         0px  8px 0px #b3003b,
+         0px  16px 20px rgba(0,0,0,0.6);
+      margin-top: 50px;
+      letter-spacing: 2px;
+      animation: titleBounce 2s infinite ease-in-out alternate;
+    }
+
+    @keyframes titleBounce {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-10px) scale(1.05); }
+    }
+
+    .button-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 80px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .btn-giant {
+      font-family: var(--font-game);
+      font-size: 2.2rem;
+      padding: 15px 40px;
+      border-radius: 40px;
+      border: 6px solid #fff;
+      background: linear-gradient(to bottom, #ff3366, #b3002d);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 10px 0 #66001a, 0 15px 25px rgba(0,0,0,0.5);
+      text-shadow: 3px 3px 0 #000;
+      transition: transform 0.1s, box-shadow 0.1s;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .btn-giant.green {
+      background: linear-gradient(to bottom, #39ff14, #009900);
+      box-shadow: 0 10px 0 #005500, 0 15px 25px rgba(0,0,0,0.5);
+    }
+
+    .btn-giant:active {
+      transform: scale(0.95) translateY(6px);
+      box-shadow: 0 4px 0 #66001a, 0 8px 10px rgba(0,0,0,0.5);
+    }
+
+    .btn-giant.green:active {
+      box-shadow: 0 4px 0 #005500, 0 8px 10px rgba(0,0,0,0.5);
+    }
+
+    .text-box {
+      background: rgba(0, 0, 0, 0.75);
+      border: 6px solid #ffcc00;
+      border-radius: 30px;
+      padding: 30px;
+      max-width: 800px;
+      width: 90%;
+      font-size: 1.5rem;
+      line-height: 1.6;
+      text-align: center;
+      margin: auto;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    }
+
+    .text-box h2 {
+      color: #ffcc00;
+      font-family: var(--font-game);
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .text-box p {
+      margin-bottom: 15px;
+    }
+
+    .banner-title {
+      font-family: var(--font-game);
+      font-size: 3rem;
+      background: white;
+      color: #333;
+      padding: 10px 40px;
+      border-radius: 50px;
+      border: 6px solid #000;
+      box-shadow: 0 8px 0 #666;
+      text-transform: uppercase;
+      margin-top: 40px;
+      text-shadow: none;
+    }
+
+    .letter-board-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 15px;
+      max-width: 1000px;
+      width: 95%;
+      margin: auto;
+      padding: 10px;
+    }
+
+    @media (max-width: 800px) {
+      .letter-board-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+      .game-title { font-size: 3.5rem; }
+      .banner-title { font-size: 2rem; }
+    }
+
+    .letter-tile {
+      background: #222;
+      border: 5px solid #000;
+      border-radius: 20px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-game);
+      font-size: 2.8rem;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 6px 0 #000, 0 10px 15px rgba(0,0,0,0.5);
+      text-shadow: 3px 3px 0 #000;
+      transform: rotate(var(--rotation, 0deg));
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.5s, scale 0.5s, visibility 0.5s;
+    }
+
+    .letter-tile::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 10%;
+      width: 80%;
+      height: 25%;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+
+    .letter-tile:active {
+      transform: scale(0.92) rotate(var(--rotation, 0deg));
+      box-shadow: 0 2px 0 #000, 0 5px 5px rgba(0,0,0,0.5);
+    }
+
+    .letter-tile.used {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .question-banner {
+      width: 90%;
+      max-width: 900px;
+      background: linear-gradient(135deg, #ff0044, #990022);
+      border: 6px solid #fff;
+      border-radius: 25px;
+      padding: 15px 30px;
+      text-align: center;
+      color: #fff;
+      font-family: var(--font-game);
+      font-size: 2.2rem;
+      text-transform: uppercase;
+      box-shadow: 0 10px 0 #4a0011, 0 15px 25px rgba(0,0,0,0.4);
+      margin-top: 30px;
+      text-shadow: 3px 3px 0 #000;
+    }
+
+    .question-content {
+      width: 90%;
+      max-width: 700px;
+      height: 40%;
+      min-height: 250px;
+      background: white;
+      border: 8px solid #000;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 0 10px 30px rgba(0,0,0,0.4);
+      margin: 15px 0;
+      padding: 15px;
+    }
+
+    .question-visual {
+      max-width: 95%;
+      max-height: 95%;
+      object-fit: contain;
+    }
+
+    .question-visual-split-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .question-visual-split {
+      max-width: 45%;
+      max-height: 95%;
+      object-fit: contain;
+    }
+
+    .question-visual-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 230px;
+    }
+
+    .answer-banner {
+      width: 90%;
+      max-width: 900px;
+      background: linear-gradient(135deg, #333, #111);
+      border: 6px solid #fff;
+      border-radius: 25px;
+      padding: 15px 30px;
+      text-align: center;
+      color: #ffcc00;
+      font-family: var(--font-game);
+      font-size: 2.5rem;
+      text-transform: uppercase;
+      box-shadow: 0 10px 0 #000, 0 15px 25px rgba(0,0,0,0.4);
+      text-shadow: 3px 3px 0 #000;
+      min-height: 75px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .answer-banner.revealed {
+      background: linear-gradient(135deg, #ff6600, #ffcc00);
+      color: #fff;
+      animation: answerReveal 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      box-shadow: 0 10px 0 #cc5200, 0 15px 25px rgba(0,0,0,0.4);
+    }
+
+    @keyframes answerReveal {
+      0% { transform: scale(0.8); filter: blur(5px); opacity: 0; }
+      100% { transform: scale(1); filter: blur(0); opacity: 1; }
+    }
+
+    .question-controls {
+      display: flex;
+      justify-content: space-between;
+      width: 90%;
+      max-width: 900px;
+      margin-bottom: 20px;
+    }
+
+    .points-container {
+      display: flex;
+      width: 95%;
+      max-width: 1100px;
+      height: 70%;
+      margin: auto;
+      gap: 30px;
+    }
+
+    .card-deck-panel {
+      flex: 1.2;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 30px;
+      border: 5px dashed #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .score-tracking-panel {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 30px;
+      border: 5px solid #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-wrapper {
+      perspective: 1000px;
+      width: 250px;
+      height: 380px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-style: preserve-3d;
+    }
+
+    .card-wrapper.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-wrapper.shake {
+      animation: cardShake 0.15s infinite linear;
+    }
+
+    @keyframes cardShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 1.5px) rotate(-3.5deg); }
+      40% { transform: translate(3px, -1px) rotate(3.5deg); }
+      60% { transform: translate(-3px, -1.5px) rotate(-2.5deg); }
+      80% { transform: translate(4px, 2px) rotate(4.5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      border: 8px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, #cc0000, #ff3366);
+      color: #fff;
+    }
+
+    .card-back::after {
+      content: '?';
+      font-family: var(--font-game);
+      font-size: 8rem;
+      text-shadow: 5px 5px 0 #000;
+    }
+
+    .card-front {
+      background: #fff;
+      color: #333;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      padding: 20px;
+    }
+
+    .card-emblem {
+      width: 120px;
+      height: 120px;
+    }
+
+    .card-value-text {
+      font-family: var(--font-game);
+      font-size: 4rem;
+      color: #ff3366;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .card-action-name {
+      font-family: var(--font-game);
+      font-size: 2.2rem;
+      color: #000;
+      text-align: center;
+    }
+
+    .team-score-card {
+      background: rgba(0, 0, 0, 0.5);
+      border: 4px solid #fff;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .team-score-card.active {
+      border-color: #ffcc00;
+      box-shadow: 0 0 20px #ffcc00;
+      transform: scale(1.05);
+    }
+
+    .team-score-card.assigned-target {
+      animation: flashBorder 1s infinite alternate;
+      cursor: pointer;
+    }
+
+    @keyframes flashBorder {
+      0% { border-color: #fff; }
+      100% { border-color: #ff3366; box-shadow: 0 0 15px #ff3366; }
+    }
+
+    .team-label {
+      font-family: var(--font-game);
+      font-size: 1.8rem;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .team-points {
+      font-family: var(--font-game);
+      font-size: 2.8rem;
+      color: #ffcc00;
+      text-shadow: 3px 3px 0 #000;
+    }
+
+    .score-adjust-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .adjust-score-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #fff;
+      font-size: 1.8rem;
+      font-family: var(--font-game);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #b36200, 0 4px 6px rgba(0,0,0,0.3);
+      text-shadow: 0 2px 2px rgba(0,0,0,0.4);
+      transition: transform 0.05s, box-shadow 0.05s;
+    }
+
+    .adjust-score-btn:active {
+      transform: scale(0.9) translateY(2px);
+      box-shadow: 0 1px 0 #b36200;
+    }
+
+    .adjust-score-btn.minus-btn {
+      background: linear-gradient(135deg, #ff4d4d, #cc0000);
+      box-shadow: 0 3px 0 #800000, 0 4px 6px rgba(0,0,0,0.3);
+    }
+    .adjust-score-btn.minus-btn:active {
+      box-shadow: 0 1px 0 #800000;
+    }
+
+    .points-prompt {
+      font-size: 1.5rem;
+      color: #fff;
+      text-align: center;
+      font-family: var(--font-body);
+      background: rgba(0,0,0,0.6);
+      padding: 8px;
+      border-radius: 12px;
+      border: 3px solid #fff;
+    }
+
+    .exchange-modal-panel {
+      position: absolute;
+      top: 15%;
+      left: 10%;
+      width: 80%;
+      height: 70%;
+      background: #111;
+      border: 6px solid #33ccff;
+      border-radius: 30px;
+      z-index: 105;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.9);
+    }
+
+    .exchange-modal-title {
+      font-family: var(--font-game);
+      font-size: 2.8rem;
+      color: #33ccff;
+      margin-bottom: 25px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .exchange-btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .podium-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      width: 90%;
+      max-width: 800px;
+      height: 350px;
+      margin: auto;
+      gap: 15px;
+    }
+
+    .podium-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(to top, #333, #555);
+      border: 4px solid #fff;
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      position: relative;
+      width: 30%;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    }
+
+    .podium-step.first {
+      height: 100%;
+      background: linear-gradient(to top, #ffd700, #ffaa00);
+    }
+
+    .podium-step.second {
+      height: 75%;
+      background: linear-gradient(to top, #c0c0c0, #8a8a8a);
+    }
+
+    .podium-step.third {
+      height: 55%;
+      background: linear-gradient(to top, #cd7f32, #8b5a2b);
+    }
+
+    .podium-rank {
+      font-family: var(--font-game);
+      font-size: 4rem;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000;
+      margin-top: 20px;
+    }
+
+    .podium-team-name {
+      font-family: var(--font-game);
+      font-size: 1.8rem;
+      color: #fff;
+      text-shadow: 2px 2px 0 #000;
+      text-align: center;
+      position: absolute;
+      top: -45px;
+      white-space: nowrap;
+    }
+
+    .podium-score {
+      font-size: 2rem;
+      font-family: var(--font-game);
+      color: #fff;
+      text-shadow: 2px 2px 0 #000;
+      margin-top: 10px;
+    }
+
+    .custom-dialog {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.8);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .custom-dialog-content {
+      background: #222;
+      border: 6px solid #ff3366;
+      border-radius: 30px;
+      padding: 40px;
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    }
+
+    .custom-dialog-title {
+      font-family: var(--font-game);
+      font-size: 2.5rem;
+      color: #ff3366;
+      margin-bottom: 20px;
+    }
+
+    .custom-dialog-text {
+      font-size: 1.4rem;
+      margin-bottom: 30px;
+    }
+
+    .custom-dialog-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .btn-dialog {
+      padding: 10px 30px;
+      border-radius: 20px;
+      border: 3px solid #fff;
+      font-family: var(--font-game);
+      font-size: 1.5rem;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-dialog.confirm {
+      background: #ff3366;
+      color: #fff;
+    }
+
+    .btn-dialog.cancel {
+      background: #555;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="path-debugger">Image Engine Active - Reading Local Directory</div>
+
+  <div id="global-controls">
+    <button class="control-btn" id="ctrl-home" title="Go Home">🏠</button>
+    <button class="control-btn" id="ctrl-audio" title="Toggle Audio Synth">🔊</button>
+    <button class="control-btn" id="ctrl-fullscreen" title="Toggle Fullscreen">📺</button>
+    <button class="control-btn" id="ctrl-reset" title="Reset Game State" style="background: linear-gradient(135deg, #ff0044, #990022); box-shadow: 0 6px 0 #4a0011;">🔄</button>
+  </div>
+
+  <div id="home-screen" class="game-screen active">
+    <div class="game-title">ENGLISH QUEST!</div>
+    <div style="font-size: 1.8rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); text-align: center; max-width: 700px; padding: 10px;">
+      THE CLASSROOM GAME SHOW REVIEW!<br>
+      <span style="color: #ffcc00; font-size: 1.5rem;">Family • Jobs • Phonics</span>
+    </div>
+    <div class="button-container">
+      <button class="btn-giant green" onclick="navigateTo('option-screen')">START GAME</button>
+      <button class="btn-giant" onclick="navigateTo('instruction-screen')">HOW TO PLAY</button>
+    </div>
+    <div style="font-size: 1rem; opacity: 0.8; margin-bottom: 10px;">Grade K - 3 EFL Interactive Review</div>
+  </div>
+
+  <div id="instruction-screen" class="game-screen">
+    <div class="game-title" style="font-size: 3.5rem; margin-top: 20px;">HOW TO PLAY</div>
+    <div class="text-box">
+      <h2>RULES OF THE QUEST</h2>
+      <p>1. Divide the classroom into <strong>3 Teams (Team A, Team B, Team C)</strong>.</p>
+      <p>2. Choose a Letter tile <strong>A to Z</strong> from the board.</p>
+      <p>3. Answer the challenge! Click <strong>SHOW ANSWER</strong> to verify.</p>
+      <p>4. Go to <strong>Points Page</strong> and Flip a Card to reveal rewards or traps!</p>
+      <p>5. Assign the card outcome to your team. Clear the board to find the winner!</p>
+    </div>
+    <div style="margin-bottom: 30px;">
+      <button class="btn-giant" onclick="navigateTo('home-screen')">BACK HOME</button>
+    </div>
+  </div>
+
+  <div id="option-screen" class="game-screen">
+    <div class="banner-title">CHOOSE A LETTER!</div>
+    <div class="letter-board-grid" id="letter-grid"></div>
+    <div style="margin-bottom: 25px; display: flex; gap: 20px;">
+      <button class="btn-giant" style="font-size: 1.5rem; padding: 10px 30px;" onclick="navigateTo('home-screen')">MAIN MENU</button>
+      <button class="btn-giant green" id="btn-final-results" style="font-size: 1.5rem; padding: 10px 30px; display: none;" onclick="showFinalScores()">FINAL RESULTS</button>
+    </div>
+  </div>
+
+  <div id="question-screen" class="game-screen">
+    <div class="question-banner" id="quest-title-banner">QUESTION</div>
+    <div class="question-content" id="quest-content-area"></div>
+    <div class="answer-banner" id="quest-answer-banner">CLICK SHOW ANSWER</div>
+    <div class="question-controls">
+      <button class="btn-giant" style="background: linear-gradient(to bottom, #ff9900, #cc6600); box-shadow: 0 10px 0 #803300; font-size: 1.8rem;" onclick="revealAnswer()">SHOW ANSWER</button>
+      <button class="btn-giant green" style="font-size: 1.8rem;" onclick="goToPointsScreen()">CHECK POINTS</button>
+    </div>
+  </div>
+
+  <div id="points-screen" class="game-screen">
+    <div class="banner-title" style="margin-top: 15px;">QUEST POINT CARD DRAW!</div>
+    <div class="points-container">
+      <div class="card-deck-panel">
+        <div class="points-prompt" id="draw-instruction">TAP CARD TO PLAY</div>
+        <div style="height: 20px;"></div>
+        <div class="card-wrapper" id="points-card" onclick="flipCard()">
+          <div class="card-inner">
+            <div class="card-face card-back"></div>
+            <div class="card-face card-front" id="card-reveal-face"></div>
+          </div>
+        </div>
+      </div>
+      <div class="score-tracking-panel">
+        <div class="points-prompt" id="score-selection-prompt">SELECT TARGET TEAM</div>
+        <div class="team-score-card" id="team-card-A" onclick="assignCardEffect('A')">
+          <div class="team-label">🏆 TEAM A</div>
+          <div class="score-adjust-controls">
+            <button class="adjust-score-btn minus-btn" onclick="adjustManualPoints('A', -1, event)">−</button>
+            <div class="team-points" id="pts-display-A">0</div>
+            <button class="adjust-score-btn" onclick="adjustManualPoints('A', 1, event)">+</button>
+          </div>
+        </div>
+        <div class="team-score-card" id="team-card-B" onclick="assignCardEffect('B')">
+          <div class="team-label">🏆 TEAM B</div>
+          <div class="score-adjust-controls">
+            <button class="adjust-score-btn minus-btn" onclick="adjustManualPoints('B', -1, event)">−</button>
+            <div class="team-points" id="pts-display-B">0</div>
+            <button class="adjust-score-btn" onclick="adjustManualPoints('B', 1, event)">+</button>
+          </div>
+        </div>
+        <div class="team-score-card" id="team-card-C" onclick="assignCardEffect('C')">
+          <div class="team-label">🏆 TEAM C</div>
+          <div class="score-adjust-controls">
+            <button class="adjust-score-btn minus-btn" onclick="adjustManualPoints('C', -1, event)">−</button>
+            <div class="team-points" id="pts-display-C">0</div>
+            <button class="adjust-score-btn" onclick="adjustManualPoints('C', 1, event)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="exchange-modal-panel" id="exchange-interactive-panel">
+      <div class="exchange-modal-title" id="exchange-step-title">CHANGE CARD: CHOOSE WINNING TEAM</div>
+      <div class="exchange-btn-row" id="exchange-options-box"></div>
+    </div>
+    <div style="margin-bottom: 15px; width: 100%; display: flex; justify-content: center; gap: 20px;">
+      <button class="btn-giant" style="font-size: 1.4rem; padding: 8px 25px;" onclick="navigateTo('option-screen')">BACK TO BOARD</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="game-screen">
+    <div class="game-title" style="margin-top: 15px; font-size: 4rem;">QUEST CHAMPIONS!</div>
+    <div class="podium-container">
+      <div class="podium-step second">
+        <div class="podium-team-name" id="podium-2nd-name">TEAM B</div>
+        <div class="podium-rank">2</div>
+        <div class="podium-score" id="podium-2nd-score">0 pts</div>
+      </div>
+      <div class="podium-step first">
+        <div class="podium-team-name" id="podium-1st-name">TEAM A</div>
+        <div class="podium-rank" style="font-size: 5rem; color: #fff;">1</div>
+        <div class="podium-score" id="podium-1st-score">0 pts</div>
+      </div>
+      <div class="podium-step third">
+        <div class="podium-team-name" id="podium-3rd-name">TEAM C</div>
+        <div class="podium-rank">3</div>
+        <div class="podium-score" id="podium-3rd-score">0 pts</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 35px;">
+      <button class="btn-giant green" onclick="resetWholeGame()">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <div class="custom-dialog" id="reset-dialog">
+    <div class="custom-dialog-content">
+      <div class="custom-dialog-title">RESET GAME?</div>
+      <div class="custom-dialog-text">Are you sure you want to delete all points and reset the quest board?</div>
+      <div class="custom-dialog-buttons">
+        <button class="btn-dialog confirm" onclick="confirmReset()">YES, RESET</button>
+        <button class="btn-dialog cancel" onclick="closeResetDialog()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class GameAudioSynth {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.synthInterval = null;
+        this.tempo = 135;
+      }
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+      playTone(freq, type, duration, delay) {
+        if (!this.ctx) return;
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      }
+      playQuestTheme() {
+        if (this.isPlaying) return;
+        this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        this.isPlaying = true;
+        const melody = [
+          261.63, 329.63, 392.00, 523.25, 392.00, 523.25,
+          293.66, 349.23, 440.00, 587.33, 440.00, 587.33,
+          329.63, 392.00, 493.88, 659.25, 493.88, 659.25,
+          349.23, 440.00, 523.25, 698.46, 523.25, 392.00
+        ];
+        let beat = 0;
+        const step = 0.25;
+        this.synthInterval = setInterval(() => {
+          if (!this.isPlaying) return;
+          const note = melody[beat % melody.length];
+          this.playTone(note, 'triangle', 0.22, 0);
+          if (beat % 4 === 0) {
+            this.playTone(note / 2, 'sine', 0.5, 0);
+          }
+          beat++;
+        }, step * 1000);
+      }
+      stop() {
+        this.isPlaying = false;
+        if (this.synthInterval) {
+          clearInterval(this.synthInterval);
+        }
+      }
+      playSfx(type) {
+        if (!audioEnabled) return;
+        this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        const now = 0;
+        if (type === 'success') {
+          this.playTone(523.25, 'sine', 0.15, now);
+          this.playTone(659.25, 'sine', 0.15, now + 0.1);
+          this.playTone(783.99, 'sine', 0.15, now + 0.2);
+          this.playTone(1046.50, 'sine', 0.3, now + 0.3);
+        } else if (type === 'click') {
+          this.playTone(300, 'triangle', 0.08, now);
+        } else if (type === 'shake') {
+          this.playTone(100, 'sawtooth', 0.3, now);
+        } else if (type === 'boom') {
+          this.playTone(80, 'sawtooth', 0.6, now);
+          this.playTone(120, 'sine', 0.5, now + 0.1);
+        } else if (type === 'flip') {
+          this.playTone(440, 'triangle', 0.1, now);
+          this.playTone(554, 'triangle', 0.15, now + 0.08);
+        }
+      }
+    }
+
+    const audioEngine = new GameAudioSynth();
+    let audioEnabled = false;
+
+    function logDebugPath(msg) {
+      document.getElementById('path-debugger').innerText = msg;
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.50;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    let scores = { A: 0, B: 0, C: 0 };
+    let usedLetters = [];
+    let currentSelectedLetter = null;
+    let hasDrawnCard = false;
+    let currentDrawnEffect = null;
+    let letterCardAllocations = {};
+    let swapFlow = { winningTeam: null, targetTeam: null };
+
+    // File layout uses matching names directly from your local folder directory screen cap
+    const questions = {
+      A: { text: "WHO'S HE?", answer: "HE'S MY FATHER.", img: "father.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e0f7fa"/><circle cx="100" cy="90" r="35" fill="#ffd54f"/><rect x="80" y="125" width="40" height="40" rx="10" fill="#0288d1"/><path d="M65,80 Q100,45 135,80" fill="none" stroke="#5d4037" stroke-width="12" stroke-linecap="round"/><circle cx="90" cy="90" r="10" fill="none" stroke="#000" stroke-width="3"/><circle cx="110" cy="90" r="10" fill="none" stroke="#000" stroke-width="3"/><path d="M90,110 Q100,120 110,110" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>` },
+      B: { text: "IS SHE A TEACHER?", answer: "YES, SHE IS.", img: "teacher_female.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fff9c4"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#e91e63"/><circle cx="100" cy="85" r="32" fill="#ffcc80"/><path d="M68,80 Q100,40 132,80" fill="none" stroke="#3e2723" stroke-width="14" stroke-linecap="round"/><rect x="80" y="80" width="15" height="10" rx="2" fill="none" stroke="#333" stroke-width="3"/><rect x="105" y="80" width="15" height="10" rx="2" fill="none" stroke="#333" stroke-width="3"/><path d="M92,102 Q100,110 108,102" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/><line x1="130" y1="110" x2="155" y2="70" stroke="#ffeb3b" stroke-width="6" stroke-linecap="round"/></svg>` },
+      C: { text: "DOES THE ITEM IN THE PICTURE BELONG TO -UB OR -UT?", answer: "-UB", img: "cub.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e8f5e9"/><circle cx="70" cy="70" r="18" fill="#a1887f"/><circle cx="130" cy="70" r="18" fill="#a1887f"/><circle cx="100" cy="105" r="42" fill="#8d6e63"/><circle cx="100" cy="115" r="20" fill="#d7ccc8"/><circle cx="88" cy="98" r="5" fill="#000"/><circle cx="112" cy="98" r="5" fill="#000"/><polygon points="95,112 105,112 100,118" fill="#000"/></svg>` },
+      D: { text: "WHAT IS THE WORD: D _ _ T _ R", answer: "DOCTOR", img: "doctor_male.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e1f5fe"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#00bcd4"/><circle cx="100" cy="85" r="32" fill="#ffe0b2"/><circle cx="100" cy="65" r="6" fill="#fff" stroke="#333" stroke-width="2"/><path d="M100,117 A25,25 0 0,0 125,142" fill="none" stroke="#78909c" stroke-width="5"/></svg>` },
+      E: { text: "ARE YOU A STUDENT?", answer: "YES, I AM.", img: "student.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fce4ec"/><rect x="75" y="120" width="50" height="40" rx="8" fill="#ff4081"/><circle cx="100" cy="80" r="30" fill="#ffdbb5"/><polygon points="100,45 135,55 100,65 65,55" fill="#333"/><rect x="92" y="55" width="16" height="8" fill="#333"/><line x1="130" y1="56" x2="135" y2="75" stroke="#ffeb3b" stroke-width="3"/></svg>` },
+      F: { text: "WHAT IS THE WORD: F _ _ H _ _", answer: "FATHER", img: "father.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#efebe9"/><circle cx="100" cy="85" r="32" fill="#ffcc80"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#5d4037"/><path d="M68,75 Q100,45 132,75" fill="none" stroke="#4e342e" stroke-width="12" stroke-linecap="round"/></svg>` },
+      G: { text: "WHO'S SHE?", answer: "SHE'S MY MOTHER.", img: "mother.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#f3e5f5"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#ab47bc"/><circle cx="100" cy="85" r="32" fill="#ffcc80"/><circle cx="100" cy="45" r="14" fill="#5d4037"/><path d="M68,85 C68,55 132,55 132,85" fill="none" stroke="#5d4037" stroke-width="10"/></svg>` },
+      H: { text: "HOT OR HUT?", answer: "HOT", img: "hot_sun.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fffde7"/><circle cx="100" cy="100" r="40" fill="#ff9100" stroke="#ff3d00" stroke-width="4"/><path d="M100,20 L100,45 M100,155 L100,180 M20,100 L45,100 M155,100 L180,100 M43,43 L61,61 M139,139 L157,157 M43,157 L61,139 M139,43 L157,61" stroke="#ff3d00" stroke-width="6" stroke-linecap="round"/><circle cx="88" cy="95" r="4" fill="#fff"/><circle cx="112" cy="95" r="4" fill="#fff"/><path d="M88,112 Q100,128 112,112" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>` },
+      I: { text: "IS HE TALL?", answer: "YES, HE IS.", img: "tall_grandfather.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e0f2f1"/><rect x="75" y="50" width="16" height="110" rx="8" fill="#ff9800"/><rect x="110" y="95" width="16" height="65" rx="8" fill="#9e9e9e"/><path d="M83,35 L83,165 M118,80 L118,165" stroke="#333" stroke-width="2" stroke-dasharray="4"/></svg>` },
+      J: { text: "WHAT IS HER JOB?", answer: "SHE'S A NURSE.", img: "nurse_female.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#f0f4c3"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#81c784"/><circle cx="100" cy="85" r="30" fill="#ffe0b2"/><rect x="85" y="45" width="30" height="15" rx="4" fill="#fff" stroke="#ddd" stroke-width="2"/><path d="M100,48 L100,57 M96,52 L104,52" stroke="#e53935" stroke-width="3"/></svg>` },
+      K: { text: "DOES THE ITEM IN THE PICTURE BELONG TO -OP OR -OT?", answer: "-OP", img: "mop.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e2f1f8"/><line x1="130" y1="50" x2="80" y2="120" stroke="#8d6e63" stroke-width="10" stroke-linecap="round"/><path d="M90,110 C70,120 50,150 70,165 C85,170 115,140 105,125 Z" fill="#b0bec5"/></svg>` },
+      L: { text: "WHAT IS THE WORD: _ E A _ H _ _", answer: "TEACHER", img: "teacher_female.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e8eaf6"/><rect x="45" y="55" width="110" height="70" rx="5" fill="#2e7d32" stroke="#5d4037" stroke-width="6"/><circle cx="100" cy="150" r="15" fill="#f44336"/><path d="M100,135 Q105,128 108,135" stroke="#4caf50" stroke-width="3" fill="none"/></svg>` },
+      M: { text: "WHO'S HE?", answer: "HE'S MY BROTHER.", img: "brother.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e8f8f5"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#ff5722"/><circle cx="100" cy="85" r="30" fill="#fddcbe"/><path d="M72,72 A30,30 0 0,1 128,72 Z" fill="#2196f3"/><rect x="110" y="68" width="22" height="6" rx="2" fill="#2196f3"/></svg>` },
+      N: { text: "IS SHE A NURSE?", answer: "YES, SHE IS.", img: "nurse_female.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#f9fbe7"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#009688"/><circle cx="100" cy="85" r="30" fill="#ffd8b3"/><path d="M100,50 L95,45 A6,6 0 0,0 85,55 L100,70 L115,55 A6,6 0 0,0 105,45 Z" fill="#e91e63"/></svg>` },
+      O: { text: "WHAT IS HIS JOB?", answer: "HE'S A DRIVER.", img: "driver.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#eceff1"/><circle cx="100" cy="115" r="35" fill="none" stroke="#37474f" stroke-width="8"/><line x1="100" y1="80" x2="100" y2="150" stroke="#37474f" stroke-width="6"/><line x1="65" y1="115" x2="135" y2="115" stroke="#37474f" stroke-width="6"/><path d="M75,60 C75,45 125,45 125,60 Z" fill="#263238"/><rect x="70" y="60" width="60" height="8" fill="#ffc107"/></svg>` },
+      P: { text: "DOES THE ITEM IN THE PICTURE BELONG TO -OP OR -OT?", answer: "-OT", img: "pot.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fff3e0"/><path d="M55,90 L145,90 L135,150 L65,150 Z" fill="#78909c"/><rect x="50" y="80" width="100" height="10" rx="3" fill="#37474f"/><circle cx="100" cy="65" r="8" fill="#37474f"/><path d="M80,50 Q85,40 80,30 M100,50 Q105,40 100,30 M120,50 Q125,40 120,30" fill="none" stroke="#b0bec5" stroke-width="3" stroke-linecap="round"/></svg>` },
+      Q: { text: "IS HE YOUR BROTHER OR SISTER? ANSWER IN A SENTENCE.", answer: "HE'S MY BROTHER.", img: "brother.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#ede7f6"/><circle cx="70" cy="90" r="22" fill="#ffd54f"/><rect x="55" y="115" width="30" height="25" rx="5" fill="#1e88e5"/><circle cx="130" cy="90" r="22" fill="#ffd54f"/><rect x="115" y="115" width="30" height="25" rx="5" fill="#e91e63"/><path d="M52,80 Q70,55 88,80" fill="none" stroke="#5d4037" stroke-width="6"/><path d="M110,88 Q130,52 150,88" fill="none" stroke="#ff80ab" stroke-width="8"/></svg>` },
+      R: { text: "WHO'S SHE?", answer: "SHE'S MY GRANDMOTHER.", img: "grandmother.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fbe9e7"/><circle cx="100" cy="85" r="28" fill="#ffe0b2"/><circle cx="100" cy="50" r="12" fill="#b0bec5"/><path d="M72,85 C72,58 128,58 128,85" fill="none" stroke="#b0bec5" stroke-width="8"/><circle cx="90" cy="85" r="7" fill="none" stroke="#e64a19" stroke-width="3"/><circle cx="110" cy="85" r="7" fill="none" stroke="#e64a19" stroke-width="3"/><rect x="80" y="120" width="40" height="35" rx="10" fill="#ff5722"/></svg>` },
+      S: { text: "IS HE A TEACHER?", answer: "NO, HE ISN'T. HE'S A DOCTOR.", img: "doctor_male.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#f1f8e9"/><circle cx="100" cy="85" r="30" fill="#ffe0b2"/><rect x="75" y="120" width="50" height="35" rx="10" fill="#00bcd4"/><path d="M125,50 L155,80 M155,50 L125,80" stroke="#f44336" stroke-width="12" stroke-linecap="round"/></svg>` },
+      T: { text: "WHAT IS THE WORD: T _ B", answer: "TUB", img: "tub.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e0f7fa"/><path d="M45,95 L155,95 L140,150 L60,150 Z" fill="#90caf9" stroke="#1565c0" stroke-width="4"/><ellipse cx="100" cy="95" rx="55" ry="12" fill="#bbdefb" stroke="#1565c0" stroke-width="4"/><circle cx="80" cy="75" r="6" fill="none" stroke="#00b0ff" stroke-width="2"/><circle cx="120" cy="70" r="8" fill="none" stroke="#00b0ff" stroke-width="2"/></svg>` },
+      U: { text: "DOES THE ITEM IN THE PICTURE BELONG TO -UB OR -UT?", answer: "-UT", img: "cut.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fafafa"/><path d="M60,110 L140,70 M60,70 L140,110" stroke="#757575" stroke-width="12" stroke-linecap="round"/><circle cx="50" cy="65" r="14" fill="none" stroke="#e53935" stroke-width="6"/><circle cx="50" cy="115" r="14" fill="none" stroke="#e53935" stroke-width="6"/></svg>` },
+      V: { text: "WHO'S HE?", answer: "HE'S MY GRANDFATHER.", img: "grandfather.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#efebe9"/><circle cx="100" cy="90" r="32" fill="#ffe0b2"/><path d="M68,90 A32,32 0 0,1 132,90" fill="none" stroke="#b0bec5" stroke-width="10"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#37474f"/><path d="M85,105 Q100,115 115,105" fill="none" stroke="#b0bec5" stroke-width="6" stroke-linecap="round"/></svg>` },
+      W: { text: "WHAT IS HER JOB?", answer: "SHE'S A COOK.", img: "cook_female.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fffde7"/><rect x="75" y="125" width="50" height="40" rx="10" fill="#ffb74d"/><circle cx="100" cy="85" r="30" fill="#ffd8b3"/><path d="M80,55 Q80,35 100,35 Q120,35 120,55 Z" fill="#fff" stroke="#ccc" stroke-width="2"/></svg>` },
+      X: { text: "WHAT IS THE WORD: _ _ R _ E", answer: "SHE'S A NURSE.", img: "nurse_female.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#e0f2f1"/><rect x="70" y="115" width="60" height="45" rx="5" fill="#b2dfdb"/><rect x="95" y="125" width="10" height="25" fill="#e53935"/><rect x="87.5" y="132.5" width="25" height="10" fill="#e53935"/></svg>` },
+      Y: { text: "IS SHE SHORT?", answer: "YES, SHE IS.", img: "short_sister.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#f9f0ff"/><rect x="65" y="105" width="16" height="55" rx="5" fill="#ab47bc"/><rect x="110" y="45" width="16" height="115" rx="5" fill="#4caf50"/></svg>` },
+      Z: { text: "WHICH WORD BELONGS TO -OP?", answer: "MOP", img: "mop.png", extraImg: "hut.png", svg: `<svg viewBox="0 0 200 200" class="question-visual-svg"><circle cx="100" cy="100" r="80" fill="#fff9c4"/><text x="100" y="70" font-family="sans-serif" font-weight="bold" font-size="28" fill="#e65100" text-anchor="middle">MOP</text><text x="100" y="110" font-family="sans-serif" font-weight="bold" font-size="28" fill="#333" text-anchor="middle">or</text><text x="100" y="150" font-family="sans-serif" font-weight="bold" font-size="28" fill="#e65100" text-anchor="middle">HUT</text></svg>` }
+    };
+
+    // Point values fallback cleanly to custom graphics if not found
+    const cardTemplatePool = [
+      { display: "+1", type: "add", value: 1, text: "+1 POINT!" },
+      { display: "+1", type: "add", value: 1, text: "+1 POINT!" },
+      { display: "+1", type: "add", value: 1, text: "+1 POINT!" },
+      { display: "+2", type: "add", value: 2, text: "+2 POINTS!" },
+      { display: "+2", type: "add", value: 2, text: "+2 POINTS!" },
+      { display: "+3", type: "add", value: 3, text: "+3 POINTS!" },
+      { display: "+3", type: "add", value: 3, text: "+3 POINTS!" },
+      { display: "+4", type: "add", value: 4, text: "+4 POINTS!" },
+      { display: "+5", type: "add", value: 5, text: "+5 POINTS!" },
+      { display: "BOMB", type: "bomb", value: 0, text: "BOMB! ZERO POINTS!" },
+      { display: "LOSE ALL", type: "lose_all", value: 0, text: "LOSE ALL POINTS!" },
+      { display: "CHANGE", type: "swap", value: 0, text: "SWAP SCORES!" },
+      { display: "NUCLEAR", type: "nuclear", value: 0, text: "NUCLEAR! EVERYONE 0!" }
+    ];
+
+    function saveState() {
+      localStorage.setItem('eq_scores', JSON.stringify(scores));
+      localStorage.setItem('eq_used', JSON.stringify(usedLetters));
+      localStorage.setItem('eq_card_allocations', JSON.stringify(letterCardAllocations));
+    }
+
+    function loadState() {
+      const savedScores = localStorage.getItem('eq_scores');
+      const savedUsed = localStorage.getItem('eq_used');
+      const savedAllocations = localStorage.getItem('eq_card_allocations');
+      if (savedScores) scores = JSON.parse(savedScores);
+      if (savedUsed) usedLetters = JSON.parse(savedUsed);
+      if (savedAllocations) {
+        letterCardAllocations = JSON.parse(savedAllocations);
+      } else {
+        rebuildAndShuffleDeck();
+      }
+    }
+
+    function rebuildAndShuffleDeck() {
+      let shufflePool = [];
+      while(shufflePool.length < 26) {
+        shufflePool = shufflePool.concat(cardTemplatePool);
+      }
+      shufflePool = shufflePool.slice(0, 26);
+      for (let i = shufflePool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = shufflePool[i];
+        shufflePool[i] = shufflePool[j];
+        shufflePool[j] = temp;
+      }
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      letterCardAllocations = {};
+      alphabet.forEach((letter, index) => {
+        letterCardAllocations[letter] = shufflePool[index];
+      });
+      saveState();
+    }
+
+    function initLetterBoard() {
+      const grid = document.getElementById('letter-grid');
+      grid.innerHTML = '';
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      alphabet.forEach((letter) => {
+        const tile = document.createElement('div');
+        tile.className = 'letter-tile';
+        if (usedLetters.includes(letter)) {
+          tile.classList.add('used');
+        }
+        const rot = (Math.random() * 12 - 6).toFixed(1);
+        tile.style.setProperty('--rotation', `${rot}deg`);
+        tile.innerText = letter;
+        tile.addEventListener('click', () => {
+          if (!usedLetters.includes(letter)) {
+            triggerTileSelect(letter, tile);
+          }
+        });
+        grid.appendChild(tile);
+      });
+      const btnFinal = document.getElementById('btn-final-results');
+      btnFinal.style.display = usedLetters.length > 0 ? 'block' : 'none';
+    }
+
+    function triggerTileSelect(letter, element) {
+      audioEngine.playSfx('click');
+      element.style.transform = 'scale(0.9) rotate(0deg)';
+      setTimeout(() => {
+        currentSelectedLetter = letter;
+        usedLetters.push(letter);
+        saveState();
+        loadQuestionPage(letter);
+      }, 200);
+    }
+
+    function loadQuestionPage(letter) {
+      const q = questions[letter];
+      document.getElementById('quest-title-banner').innerText = q.text;
+      const contentArea = document.getElementById('quest-content-area');
+
+      logDebugPath(`Attempting Local Read: ${q.img}`);
+
+      if (q.extraImg) {
+        contentArea.innerHTML = `
+          <div class="question-visual-split-container" id="split-container-${letter}">
+            <img class="question-visual-split" src="${q.img}" alt="${q.text}" onerror="this.style.display='none';">
+            <img class="question-visual-split" src="${q.extraImg}" alt="${q.text}" onerror="this.style.display='none';">
+          </div>
+          <div id="svg-fallback-${letter}" style="width:100%; height:100%;">
+            ${q.svg}
+          </div>
+        `;
+      } else {
+        contentArea.innerHTML = `
+          <img class="question-visual" src="${q.img}" alt="${q.text}" onerror="this.style.display='none'; document.getElementById('svg-fallback-${letter}').style.display='block';">
+          <div id="svg-fallback-${letter}" style="display:none; width:100%; height:100%;">
+            ${q.svg}
+          </div>
+        `;
+      }
+
+      const ansBanner = document.getElementById('quest-answer-banner');
+      ansBanner.innerText = "CLICK SHOW ANSWER";
+      ansBanner.classList.remove('revealed');
+      navigateTo('question-screen');
+      setTimeout(() => { speakText(q.text.replace(/_/g, " blank ")); }, 500);
+    }
+
+    function revealAnswer() {
+      audioEngine.playSfx('success');
+      const ansBanner = document.getElementById('quest-answer-banner');
+      const q = questions[currentSelectedLetter];
+      ansBanner.innerText = q.answer;
+      ansBanner.classList.add('revealed');
+      speakText(q.answer);
+    }
+
+    function goToPointsScreen() {
+      audioEngine.playSfx('click');
+      hasDrawnCard = false;
+      currentDrawnEffect = null;
+      document.getElementById('points-card').classList.remove('flipped');
+      document.getElementById('points-card').classList.remove('shake');
+      document.getElementById('draw-instruction').innerText = "TAP CARD TO PLAY";
+      document.getElementById('score-selection-prompt').innerText = "SELECT TARGET TEAM";
+      document.querySelectorAll('.team-score-card').forEach(c => {
+        c.classList.remove('assigned-target', 'active');
+      });
+      document.getElementById('exchange-interactive-panel').style.display = 'none';
+      updateScoreboardDisplays();
+      navigateTo('points-screen');
+    }
+
+    function flipCard() {
+      if (hasDrawnCard) return;
+      audioEngine.playSfx('click');
+      hasDrawnCard = true;
+      const card = document.getElementById('points-card');
+      card.classList.add('shake');
+      document.getElementById('draw-instruction').innerText = "SHAKING...";
+
+      setTimeout(() => {
+        card.classList.remove('shake');
+        card.classList.add('flipped');
+        audioEngine.playSfx('flip');
+
+        const effect = letterCardAllocations[currentSelectedLetter] || cardTemplatePool[0];
+        currentDrawnEffect = effect;
+        const revealFace = document.getElementById('card-reveal-face');
+        let emblemSvg = '', colorTheme = '#ff3366';
+
+        if (effect.type === 'add') {
+          colorTheme = '#00cc66';
+          emblemSvg = `<svg viewBox="0 0 100 100" class="card-emblem"><circle cx="50" cy="50" r="40" fill="#e8f5e9"/><text x="50" y="65" font-family="sans-serif" font-weight="bold" font-size="45" fill="#2e7d32" text-anchor="middle">⭐</text></svg>`;
+        } else if (effect.type === 'bomb') {
+          colorTheme = '#333333';
+          emblemSvg = `<svg viewBox="0 0 100 100" class="card-emblem"><circle cx="50" cy="50" r="40" fill="#ffebee"/><text x="50" y="65" font-family="sans-serif" font-weight="bold" font-size="45" fill="#c62828" text-anchor="middle">💣</text></svg>`;
+        } else if (effect.type === 'lose_all') {
+          colorTheme = '#ff9900';
+          emblemSvg = `<svg viewBox="0 0 100 100" class="card-emblem"><circle cx="50" cy="50" r="40" fill="#fff3e0"/><text x="50" y="65" font-family="sans-serif" font-weight="bold" font-size="45" fill="#ef6c00" text-anchor="middle">💥</text></svg>`;
+        } else if (effect.type === 'swap') {
+          colorTheme = '#33ccff';
+          emblemSvg = `<svg viewBox="0 0 100 100" class="card-emblem"><circle cx="50" cy="50" r="40" fill="#e0f7fa"/><text x="50" y="65" font-family="sans-serif" font-weight="bold" font-size="45" fill="#00838f" text-anchor="middle">🔄</text></svg>`;
+        } else if (effect.type === 'nuclear') {
+          colorTheme = '#d50000';
+          emblemSvg = `<svg viewBox="0 0 100 100" class="card-emblem"><circle cx="50" cy="50" r="40" fill="#ffebee"/><text x="50" y="65" font-family="sans-serif" font-weight="bold" font-size="45" fill="#b71c1c" text-anchor="middle">☢️</text></svg>`;
+        }
+
+        revealFace.innerHTML = `
+          <div id="card-inner-fallback" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            ${emblemSvg}
+            <div class="card-value-text" style="color: ${colorTheme}; font-size: 3rem;">${effect.display}</div>
+          </div>
+          <div class="card-action-name" style="font-size: 1.8rem; margin-top: 10px;">${effect.text}</div>
+        `;
+        speakText(effect.text);
+
+        if (effect.type === 'nuclear') {
+          scores.A = 0; scores.B = 0; scores.C = 0;
+          saveState(); updateScoreboardDisplays();
+          audioEngine.playSfx('boom');
+          document.getElementById('draw-instruction').innerText = "NUCLEAR FLIPPED! ALL SCORES RESET TO 0.";
+          document.getElementById('score-selection-prompt').innerText = "ALL TEAMS WIPED!";
+        } else if (effect.type === 'swap') {
+          initiateChangeInteractiveFlow();
+        } else {
+          document.getElementById('draw-instruction').innerText = "SELECT TARGET TEAM";
+          document.querySelectorAll('.team-score-card').forEach(c => { c.classList.add('assigned-target'); });
+        }
+      }, 1200);
+    }
+
+    function initiateChangeInteractiveFlow() {
+      swapFlow.winningTeam = null; swapFlow.targetTeam = null;
+      document.getElementById('exchange-interactive-panel').style.display = 'flex';
+      document.getElementById('exchange-step-title').innerText = "CHOOSE THE WINNING TEAM FIRST";
+      document.getElementById('exchange-options-box').innerHTML = `
+        <button class="btn-giant green" onclick="selectChangeWinner('A')">TEAM A</button>
+        <button class="btn-giant green" onclick="selectChangeWinner('B')">TEAM B</button>
+        <button class="btn-giant green" onclick="selectChangeWinner('C')">TEAM C</button>
+      `;
+    }
+
+    function selectChangeWinner(team) {
+      audioEngine.playSfx('click');
+      swapFlow.winningTeam = team;
+      document.getElementById('exchange-step-title').innerText = `TEAM ${team} WON! CHOOSE TARGET TEAM TO SWAP`;
+      const others = ['A', 'B', 'C'].filter(t => t !== team);
+      document.getElementById('exchange-options-box').innerHTML = `
+        <button class="btn-giant" style="background: linear-gradient(to bottom, #33ccff, #00838f);" onclick="executeChangeSwap('${others[0]}')">SWAP WITH TEAM ${others[0]}</button>
+        <button class="btn-giant" style="background: linear-gradient(to bottom, #33ccff, #00838f);" onclick="executeChangeSwap('${others[1]}')">SWAP WITH TEAM ${others[1]}</button>
+        <button class="btn-giant" style="background: linear-gradient(to bottom, #ff3366, #990022);" onclick="executeNoExchange()">DO NOT EXCHANGE (+2 PTS)</button>
+      `;
+    }
+
+    function executeChangeSwap(targetTeam) {
+      audioEngine.playSfx('success');
+      const winner = swapFlow.winningTeam;
+      const temp = scores[winner];
+      scores[winner] = scores[targetTeam];
+      scores[targetTeam] = temp;
+      saveState(); updateScoreboardDisplays();
+      document.getElementById('exchange-interactive-panel').style.display = 'none';
+      document.getElementById('draw-instruction').innerText = `SWAPPED SCORES OF TEAM ${winner} AND TEAM ${targetTeam}!`;
+    }
+
+    function executeNoExchange() {
+      audioEngine.playSfx('success');
+      const winner = swapFlow.winningTeam;
+      scores[winner] += 2;
+      saveState(); updateScoreboardDisplays();
+      document.getElementById('exchange-interactive-panel').style.display = 'none';
+      document.getElementById('draw-instruction').innerText = `NO EXCHANGE! TEAM ${winner} EARNED +2 PTS!`;
+    }
+
+    function adjustManualPoints(teamLetter, amount, event) {
+      if (event) event.stopPropagation();
+      audioEngine.playSfx('click');
+      scores[teamLetter] = Math.max(0, scores[teamLetter] + amount);
+      saveState(); updateScoreboardDisplays();
+    }
+
+    function assignCardEffect(teamLetter) {
+      if (!hasDrawnCard || !currentDrawnEffect) return;
+      if (currentDrawnEffect.type === 'swap' || currentDrawnEffect.type === 'nuclear') return;
+      audioEngine.playSfx('success');
+      if (currentDrawnEffect.type === 'add') {
+        scores[teamLetter] += currentDrawnEffect.value;
+      } else if (currentDrawnEffect.type === 'lose_all') {
+        scores[teamLetter] = 0;
+      }
+      saveState(); updateScoreboardDisplays();
+      currentDrawnEffect = null;
+      document.querySelectorAll('.team-score-card').forEach(c => { c.classList.remove('assigned-target'); });
+      document.getElementById('draw-instruction').innerText = "POINTS ASSIGNED!";
+    }
+
+    function updateScoreboardDisplays() {
+      document.getElementById('pts-display-A').innerText = scores.A;
+      document.getElementById('pts-display-B').innerText = scores.B;
+      document.getElementById('pts-display-C').innerText = scores.C;
+      ['A', 'B', 'C'].forEach(t => {
+        const card = document.getElementById(`team-card-${t}`);
+        card.classList.add('active');
+        setTimeout(() => card.classList.remove('active'), 600);
+      });
+    }
+
+    function showFinalScores() {
+      const sorted = Object.keys(scores)
+        .map(team => ({ name: `TEAM ${team}`, score: scores[team] }))
+        .sort((a, b) => b.score - a.score);
+      document.getElementById('podium-1st-name').innerText = sorted[0].name;
+      document.getElementById('podium-1st-score').innerText = `${sorted[0].score} pts`;
+      document.getElementById('podium-2nd-name').innerText = sorted[1].name;
+      document.getElementById('podium-2nd-score').innerText = `${sorted[1].score} pts`;
+      document.getElementById('podium-3rd-name').innerText = sorted[2].name;
+      document.getElementById('podium-3rd-score').innerText = `${sorted[2].score} pts`;
+      navigateTo('result-screen');
+      speakText(`Congratulations to ${sorted[0].name} for winning the English Quest!`);
+    }
+
+    function navigateTo(screenId) {
+      audioEngine.playSfx('click');
+      document.querySelectorAll('.game-screen').forEach(screen => { screen.classList.remove('active'); });
+      document.getElementById(screenId).classList.add('active');
+      if (screenId === 'option-screen') initLetterBoard();
+    }
+
+    function showResetConfirmation() { document.getElementById('reset-dialog').style.display = 'flex'; }
+    function closeResetDialog() { document.getElementById('reset-dialog').style.display = 'none'; }
+    function confirmReset() { closeResetDialog(); resetWholeGame(); }
+    
+    function resetWholeGame() {
+      scores = { A: 0, B: 0, C: 0 };
+      usedLetters = [];
+      rebuildAndShuffleDeck();
+      saveState();
+      navigateTo('home-screen');
+    }
+
+    document.getElementById('ctrl-home').addEventListener('click', () => navigateTo('home-screen'));
+    document.getElementById('ctrl-fullscreen').addEventListener('click', toggleFullscreen);
+    document.getElementById('ctrl-reset').addEventListener('click', showResetConfirmation);
+    
+    const audioBtn = document.getElementById('ctrl-audio');
+    audioBtn.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      if (audioEnabled) {
+        audioBtn.innerText = "🔇";
+        audioEngine.playQuestTheme();
+      } else {
+        audioBtn.innerText = "🔊";
+        audioEngine.stop();
+      }
+    });
+
+    window.onload = function() {
+      loadState();
+      initLetterBoard();
+    };
+
+    document.body.addEventListener('click', () => {
+      if (!audioEnabled) {
+        audioEnabled = true;
+        if (audioBtn) audioBtn.innerText = "🔇";
+        audioEngine.playQuestTheme();
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>
